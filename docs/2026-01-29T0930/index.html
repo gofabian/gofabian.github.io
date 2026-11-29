@@ -16,7 +16,7 @@
         }
 
         table {
-            margin-top: 30px;
+            margin-top: 20px;
             border-spacing: 0;
         }
 
@@ -52,6 +52,13 @@
         th[data-col] {
             cursor: pointer;
         }
+
+        input[type="checkbox"], label {
+            cursor: pointer;
+        }
+        label {
+            margin-right: 8px;
+        }
     </style>
 </head>
 <body>
@@ -83,6 +90,25 @@
             </td>
         </tr>
     </table>
+
+    <div style="padding-top: 20px">
+        Sektoren-Filter:
+        <button type="button" onclick="setAllSectors(true)">Alle</button>
+        <button type="button" onclick="setAllSectors(false)">Keine</button>
+        <br>
+        <label for="XLB"><input type="checkbox" id="XLB" name="XLB" checked/> XLB</label>
+        <label for="XLC"><input type="checkbox" id="XLC" name="XLC" checked/> XLC</label>
+        <label for="XLE"><input type="checkbox" id="XLE" name="XLE" checked/> XLE</label>
+        <label for="XLF"><input type="checkbox" id="XLF" name="XLF" checked/> XLF</label>
+        <label for="XLI"><input type="checkbox" id="XLI" name="XLI" checked/> XLI</label>
+        <label for="XLK"><input type="checkbox" id="XLK" name="XLK" checked/> XLK</label>
+        <br>
+        <label for="XLP"><input type="checkbox" id="XLP" name="XLP" checked/> XLP</label>
+        <label for="XLRE"><input type="checkbox" id="XLRE" name="XLRE" checked/> XLRE</label>
+        <label for="XLU"><input type="checkbox" id="XLU" name="XLU" checked/> XLU</label>
+        <label for="XLV"><input type="checkbox" id="XLV" name="XLV" checked/> XLV</label>
+        <label for="XLY"><input type="checkbox" id="XLY" name="XLY" checked/> XLY</label>
+    </div>
 
     <table id="dataTable">
         <thead>
@@ -1329,12 +1355,16 @@
             }
         });
 
+        const selectedSectors = new Set(
+            Array.from(document.querySelectorAll('input[type="checkbox"]:checked'), checkbox => checkbox.id)
+        );
+
         const rows = document.querySelectorAll('#dataTable tbody tr');
         stocks = [];
 
         rows.forEach(row => {
-            let showRow = true;
             const cells = row.querySelectorAll('td, th');
+            let showRow = selectedSectors.has(cells[4].textContent.trim());
 
             // Prüfe alle aktiven Filter
             for (let colIndex in filterStates) {
@@ -1410,6 +1440,30 @@
             button.classList.add('w3-light-gray');
         }, 2000);
     }
+</script>
+
+
+<script>
+    function setAllSectors(checked) {
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = checked;
+            localStorage.setItem(`sectorCheckbox:${checkbox.id}`, checked);
+        });
+        filterTable();
+    }
+
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        const key = `sectorCheckbox:${checkbox.id}`;
+        const savedState = localStorage.getItem(key);
+        if (savedState !== null) checkbox.checked = savedState === 'true';
+
+        checkbox.addEventListener('change', () => {
+            localStorage.setItem(key, checkbox.checked);
+            filterTable();
+        });
+    });
+
+    filterTable();
 </script>
 
 </body>
