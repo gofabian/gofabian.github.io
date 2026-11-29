@@ -46,6 +46,18 @@ def write_report_html(metadata: dict, metadatas_candle: list[dict], folder: str)
         f.write(html)
 
 
+def write_report_future_html(metadata: dict, folder: str):
+    metadata = metadata.copy()
+    metadata['title'] = WEEKDAYS[metadata["timestamp_start"].weekday()] + ', ' + metadata[
+        "timestamp_start"].strftime('%d.%m.%Y %H:%M')
+
+    with open(f'{folder}/index.html', 'w', encoding="utf-8") as f:
+        env = Environment(loader=FileSystemLoader("templates"), autoescape=select_autoescape())
+        template = env.get_template('report_future.html.jinja')
+        html = template.render(metadata)
+        f.write(html)
+
+
 def write_chart_html(symbol: str, df: DataFrame, path: str):
     with open(path, 'w', encoding="utf-8") as f:
         fig = generate_plot(symbol, df)

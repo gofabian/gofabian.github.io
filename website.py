@@ -15,6 +15,7 @@ from log import log
 def update_website(symbols: list[str], start: datetime, end: datetime):
     write_candle_pages(symbols, start, end)
     write_timestamp_pages(symbols, start, end)
+    write_timestamp_future_page(end)
     htmlgen.write_index_html()
     schedule.write_schedule_timestamp(end)
 
@@ -153,6 +154,8 @@ def write_timestamp_page(symbols: list[str], start: datetime, end: datetime):
     metadata_timestamp = {
         "timestamp_start": start,
         "timestamp_end": end,
+        "timestamp_previous": schedule.get_previous_timestamp(start, schedule.CANDLE_START_TIMES),
+        "timestamp_next": schedule.get_next_timestamp(start, schedule.CANDLE_START_TIMES),
         "state": state,
         'symbols': symbols,
         'symbols_signal': symbols_signal,
@@ -167,6 +170,22 @@ def write_timestamp_page(symbols: list[str], start: datetime, end: datetime):
 
     htmlgen.write_report_html(metadata_timestamp, metadatas_candle, folder)
     fileio.dict_write(f'{folder}/metadata.json', metadata_timestamp)
+
+
+def write_timestamp_future_page(end: datetime):
+    start_previous = schedule.get_previous_timestamp(end, schedule.CANDLE_START_TIMES)
+    start_future = schedule.get_next_timestamp(start_previous, schedule.CANDLE_START_TIMES)
+    log(f"Writing timestamp future page start={start_future.isoformat()}")
+
+    metadata_timestamp = {
+        "timestamp_start": start_future,
+        "timestamp_previous": start_previous
+    }
+
+    folder = get_timestamp_folder(start_future)
+    os.makedirs(folder, exist_ok=True)
+
+    htmlgen.write_report_future_html(metadata_timestamp, folder)
 
 
 def get_candle_folder(timestamp, symbol) -> str:
