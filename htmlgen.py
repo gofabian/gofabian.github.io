@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+from pathlib import Path
 
 import plotly.graph_objects as go
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -12,7 +13,7 @@ WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'
 
 
 def write_index_html():
-    folders = [f for f in os.listdir("docs") if os.path.isdir(f"docs/{f}")]
+    folders = [f for f in os.listdir("docs") if os.path.isdir(f"docs/{f}") and Path(f"docs/{f}/metadata.json").exists()]
     folders.sort(reverse=True)
 
     reports = []

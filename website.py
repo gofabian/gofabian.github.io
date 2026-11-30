@@ -186,7 +186,6 @@ def write_timestamp_future_page(end: datetime):
     os.makedirs(folder, exist_ok=True)
 
     htmlgen.write_report_future_html(metadata_timestamp, folder)
-    fileio.dict_write(f'{folder}/metadata.json', metadata_timestamp)
 
 
 def get_candle_folder(timestamp, symbol) -> str:
