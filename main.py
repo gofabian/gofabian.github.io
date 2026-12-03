@@ -61,7 +61,7 @@ SYMBOLS_SP500 = [
     "SOLV","DOC","NWS","NWSA","AVY","FIS","BAX","SJM","REG","BF B",
     "MAA","TXT","CSGP","MKC","CLX","CPT","ERIE","AKAM","GDDY","HRL",
     "JKHY","TRMB","PNW","LULU","IVZ","GNRC","LII","DPZ","COO","HII",
-    "GL","IT","ALGN","PNR","UDR","FDS","TECH","DECK","UHS","SN",
+    "GL","IT","ALGN","PNR","UDR","FDS","RKT","DECK","UHS","SN",
     "DVA","BXP","PODD","FRT","HSIC","ALB","AOS","WYNN","MGM","NCLH",
 
     "APTV","ARE","MOS"

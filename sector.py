@@ -106,5 +106,5 @@ STOCK_SECTOR_MAPPING = {
     "WRB": "XLF", "GWW": "XLI", "WAB": "XLI", "WMT": "XLP", "DIS": "XLC", "WM": "XLI", "WAT": "XLV", "WEC": "XLU",
     "WFC": "XLF", "WELL": "XLRE", "WST": "XLV", "WDC": "XLK", "WY": "XLRE", "WSM": "XLY", "WMB": "XLE", "WTW": "XLF",
     "WDAY": "XLK", "WYNN": "XLY", "XEL": "XLU", "XYL": "XLI", "YUM": "XLY", "ZBRA": "XLK", "ZBH": "XLV", "ZTS": "XLV",
-    "SN": "XLY"
+    "SN": "XLY", "RKT": "XLF"
 }
