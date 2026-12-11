@@ -1,18 +1,30 @@
 import numpy as np
+import pandas as pd
 from pandas import DataFrame, Series
 
 
 def analyze(df: DataFrame) -> DataFrame:
-    df = df.copy()
-    df['ema5'] = ema(df['close'], 5)
-    df['ema20'] = ema(df['close'], 20)
-    df['rsi'] = rsi(df['close'])
-    df['rsi_sma'] = sma(df['rsi'], 14)
-    df['ema30_high'] = ema(df['high'], 30)
-    df['ema30_low'] = ema(df['low'], 30)
-    df['hl_band'] = hl_band(df)
-    df['ema_cross'] = ema_cross(df)
-    return df
+    ema5 = ema(df["close"], 5)
+    ema20 = ema(df["close"], 20)
+    rsi_values = rsi(df["close"])
+    rsi_sma = sma(rsi_values, 14)
+    ema30_high = ema(df["high"], 30)
+    ema30_low = ema(df["low"], 30)
+
+    indicators = DataFrame({
+        "ema5": ema5,
+        "ema20": ema20,
+        "rsi": rsi_values,
+        "rsi_sma": rsi_sma,
+        "ema30_high": ema30_high,
+        "ema30_low": ema30_low,
+        "hl_band": hl_band(df["close"], ema30_high, ema30_low),
+        "ema_cross": ema_cross(ema5, ema20),
+    }, index=df.index)
+
+    result = pd.concat([df, indicators], axis=1)
+    result.attrs = df.attrs.copy()
+    return result
 
 
 def sma(column: Series, n: int) -> Series:
@@ -41,12 +53,12 @@ def rsi(column: Series) -> Series:
     return 100 - (100 / (1 + rs))
 
 
-def hl_band(df: DataFrame) -> Series:
+def hl_band(close: Series, ema30_high: Series, ema30_low: Series) -> Series:
     return Series(
         np.select(
             [
-                df["close"] > df["ema30_high"],
-                df["close"] < df["ema30_low"],
+                close > ema30_high,
+                close < ema30_low,
             ],
             [
                 "up",
@@ -54,12 +66,12 @@ def hl_band(df: DataFrame) -> Series:
             ],
             default="sideways",
         ),
-        index=df.index,
+        index=close.index,
     )
 
 
-def ema_cross(df: DataFrame) -> Series:
+def ema_cross(ema5: Series, ema20: Series) -> Series:
     return Series(
-        np.where(df["ema5"] > df["ema20"], "up", "down"),
-        index=df.index,
+        np.where(ema5 > ema20, "up", "down"),
+        index=ema5.index,
     )
