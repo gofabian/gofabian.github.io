@@ -20,7 +20,7 @@ def update_data(symbols: list[str], end: datetime):
     log(f"Update data for symbols={len(symbols_old)}")
 
     # update data for existing symbols (in parallel)
-    dfs_plus = source.download_symbols_in_parallel(symbols_old, end, '10 D')
+    dfs_plus = source.download_symbols_in_parallel(symbols_old, end, '2 D')
     for df_plus in dfs_plus:
         symbol = df_plus.attrs['symbol']
         df_base = fileio.df_read(FOLDER, symbol)

@@ -11,8 +11,7 @@ from log import log
 IB_HOST = '127.0.0.1'
 IB_PORT = 4002
 # IB_PORT = 7496
-FAST_MAX_CONCURRENT = 4
-SLOW_SECONDS_PER_REQUEST = 10
+FAST_MAX_CONCURRENT = 100
 
 # fix asyncio even loop issues on Windows
 util.patchAsyncio()
