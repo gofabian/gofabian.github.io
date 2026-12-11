@@ -19,27 +19,26 @@ def update_data(symbols: list[str], end: datetime):
     symbols_old = [symbol for symbol in symbols if fileio.df_exists(FOLDER, symbol)]
     log(f"Update data for symbols={len(symbols_old)}")
 
-    # update data for existing symbols (in parallel)
-    dfs_plus = source.download_symbols_in_parallel(symbols_old, end, '2 D')
-    for df_plus in dfs_plus:
+    def process_df_plus(df_plus: DataFrame):
         symbol = df_plus.attrs['symbol']
         df_base = fileio.df_read(FOLDER, symbol)
         df = _concat_dfs(df_base, df_plus)
         fileio.df_write(FOLDER, df)
 
+    # update data for existing symbols (in parallel)
+    source.download_symbols_in_parallel(symbols_old, end, '2 D', process_df_plus)
+
     # update data for existing symbols (in sequence)
     #for symbol in symbols_old:
     #    df_plus = source.download_symbol(symbol, end, '1 Y')
-    #    df_base = fileio.df_read(FOLDER, symbol)
-    #    df = _concat_dfs(df_base, df_plus)
-    #    fileio.df_write(FOLDER, df)
+    #    process_df_plus(df_plus)
 
     # add data for new symbols
     symbols_new = [symbol for symbol in symbols if symbol not in symbols_old]
     log(f"Create data for symbols={len(symbols_new)}")
     for symbol in symbols_new:
-        df = source.download_symbol(symbol, end, '1 Y')
-        fileio.df_write(FOLDER, df)
+        df_new = source.download_symbol(symbol, end, '1 Y')
+        fileio.df_write(FOLDER, df_new)
 
     log(f"Updated data")
 
