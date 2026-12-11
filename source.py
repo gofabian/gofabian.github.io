@@ -81,15 +81,14 @@ async def _download_symbol_async(ib: IB, symbol: str, end: datetime, duration: s
 def aggregate_candles(df: DataFrame, groups: Series):
     group = df.groupby(groups)
 
-    df_result = group.agg({
-        'date': 'first',
-        'open': 'first',
-        'high': 'max',
-        'low': 'min',
-        'close': 'last',
-        'volume': 'sum'
-    })
-    df_result = df_result.reset_index(drop=True)
+    df_result = DataFrame({
+        'date': group['date'].first(),
+        'open': group['open'].first(),
+        'high': group['high'].max(),
+        'low': group['low'].min(),
+        'close': group['close'].last(),
+        'volume': group['volume'].sum(),
+    }).reset_index(drop=True)
 
     df_result.attrs = df.attrs.copy()
 
