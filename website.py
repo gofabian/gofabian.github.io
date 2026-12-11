@@ -131,8 +131,9 @@ def write_timestamp_page(symbols: list[str], start: datetime, end: datetime):
     metadatas_candle = []
     for symbol in symbols:
         folder = get_candle_folder(start, symbol)
-        if os.path.isdir(folder):
-            metadata_timestamp = fileio.dict_read(f"{folder}/metadata.json")
+        metadata_path = f"{folder}/metadata.json"
+        if os.path.isfile(metadata_path):
+            metadata_timestamp = fileio.dict_read(metadata_path)
             metadatas_candle.append(metadata_timestamp)
 
     if schedule.matches_any_time(end, schedule.CANDLE_END_TIMES):
