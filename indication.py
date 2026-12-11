@@ -1,3 +1,4 @@
+import numpy as np
 from pandas import DataFrame, Series
 
 
@@ -41,22 +42,24 @@ def rsi(column: Series) -> Series:
 
 
 def hl_band(df: DataFrame) -> Series:
-    def get_trend(row: Series) -> str:
-        if row['close'] > row['ema30_high']:
-            return 'up'
-        elif row['close'] < row['ema30_low']:
-            return 'down'
-        else:
-            return 'sideways'
-
-    return df.apply(get_trend, axis=1)
+    return Series(
+        np.select(
+            [
+                df["close"] > df["ema30_high"],
+                df["close"] < df["ema30_low"],
+            ],
+            [
+                "up",
+                "down"
+            ],
+            default="sideways",
+        ),
+        index=df.index,
+    )
 
 
 def ema_cross(df: DataFrame) -> Series:
-    def get_trend(row: Series) -> str:
-        if row['ema5'] > row['ema20']:
-            return 'up'
-        else:
-            return 'down'
-
-    return df.apply(get_trend, axis=1)
+    return Series(
+        np.where(df["ema5"] > df["ema20"], "up", "down"),
+        index=df.index,
+    )
