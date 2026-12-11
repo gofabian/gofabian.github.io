@@ -4,7 +4,7 @@ from typing import Callable
 
 import pandas as pd
 from ib_async import *
-from pandas import DataFrame
+from pandas import DataFrame, Series
 
 from log import log
 
@@ -69,19 +69,16 @@ async def _download_symbol_async(ib: IB, symbol: str, end: datetime, duration: s
     df_15min.attrs["symbol"] = symbol
     df_15min.attrs["timestamp_end"] = end
 
-    def floor_195min(ts):
-        start_of_day = ts.normalize() + pd.Timedelta(hours=9, minutes=30)
-        delta = ts - start_of_day
-        return start_of_day + delta.floor("195min")
-
-    df_195min = aggregate_candles(df_15min, lambda dt: floor_195min(dt))
+    dates = df_15min["date"]
+    start_of_day = dates.dt.normalize() + pd.Timedelta(hours=9, minutes=30)
+    groups = start_of_day + (dates - start_of_day).dt.floor("195min")
+    df_195min = aggregate_candles(df_15min, groups)
     if postprocess:
         postprocess(df_195min)
     return df_195min
 
 
-def aggregate_candles(df: DataFrame, group_func: Callable[[pd.Timestamp], object]):
-    groups = df['date'].map(group_func)
+def aggregate_candles(df: DataFrame, groups: Series):
     group = df.groupby(groups)
 
     df_result = group.agg({

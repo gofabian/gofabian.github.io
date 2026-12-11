@@ -51,7 +51,8 @@ def analyze_index(df: DataFrame, start: datetime, end: datetime) -> IndexAnalysi
         start_indication = start - timedelta(days=150 // 5 * 7)
         df_195m = df_195m[(df_195m["date"] >= start_indication) & (df_195m["date"] <= end)]
         # convert 195m -> 1d
-        df_1d = source.aggregate_candles(df_195m, lambda dt: dt.date())
+        groups = df_195m["date"].dt.normalize()
+        df_1d = source.aggregate_candles(df_195m, groups)
         # add indicators
         df_1d = indication.analyze(df_1d)
         start_result = start - timedelta(days=30)
@@ -61,7 +62,9 @@ def analyze_index(df: DataFrame, start: datetime, end: datetime) -> IndexAnalysi
         start_indication = start - timedelta(weeks=150)
         df_195m = df_195m[(df_195m["date"] >= start_indication) & (df_195m["date"] <= end)]
         # convert 195m -> 1w
-        df_1w = source.aggregate_candles(df_195m, lambda dt: (dt - pd.Timedelta(days=dt.weekday())).date())
+        dates = df_195m["date"]
+        groups = dates.dt.normalize() - pd.to_timedelta(dates.dt.weekday, unit="D")
+        df_1w = source.aggregate_candles(df_195m, groups)
         # add indicators
         df_1w = indication.analyze(df_1w)
         start_result = start - timedelta(days=30)
