@@ -101,8 +101,16 @@ def cicd(symbols: list[str]):
 
 def update(symbols: list[str], request_start: datetime, request_end: datetime):
     symbols_update = symbols + sector.SECTOR_SYMBOLS + ["SPY"]
-    data.update_data(symbols_update, request_end)
-    website.update_website(symbols, request_start, request_end)
+    dfs = data.update_data(symbols_update, request_end)
+
+    import cProfile
+    import pstats
+
+    profiler = cProfile.Profile()
+    profiler.enable()
+    website.update_website(symbols, dfs, request_start, request_end)
+    profiler.disable()
+    pstats.Stats(profiler).strip_dirs().sort_stats("cumtime").print_stats(30)
 
 
 cicd(SYMBOLS_SP500)

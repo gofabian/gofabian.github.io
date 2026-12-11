@@ -12,29 +12,37 @@ import sector
 from log import log
 
 
-def update_website(symbols: list[str], start: datetime, end: datetime):
-    write_candle_pages(symbols, start, end)
+def update_website_from_files(symbols: list[str], start: datetime, end: datetime):
+    symbols_required = list(dict.fromkeys(symbols + sector.SECTOR_SYMBOLS + ["SPY"]))
+    dfs = [fileio.df_read("data", symbol) for symbol in symbols_required]
+    update_website(symbols, dfs, start, end)
+
+
+def update_website(symbols: list[str], dfs: list[DataFrame], start: datetime, end: datetime):
+    write_candle_pages(symbols, dfs, start, end)
     write_timestamp_pages(symbols, start, end)
     write_timestamp_future_page(end)
     htmlgen.write_index_html()
     schedule.write_schedule_timestamp(end)
 
 
-def write_candle_pages(stock_symbols: list[str], start: datetime, end: datetime):
+def write_candle_pages(stock_symbols: list[str], dfs: list[DataFrame], start: datetime, end: datetime):
     log(f"Writing candle pages for {start.isoformat()}...{end.isoformat()}")
 
-    symbols_missing = [s for s in stock_symbols if not fileio.df_exists("data", s)]
+    data_by_symbol = {df.attrs["symbol"]: df for df in dfs}
+    symbols_required = stock_symbols + sector.SECTOR_SYMBOLS + ["SPY"]
+    symbols_missing = [s for s in symbols_required if s not in data_by_symbol]
     if len(symbols_missing) > 0:
         raise Exception(f"Data is missing for symbols: {symbols_missing}")
 
     index_analysis_map = {}
     for index_symbol in (sector.SECTOR_SYMBOLS + ["SPY"]):
-        df_195m = fileio.df_read("data", index_symbol)
+        df_195m = data_by_symbol[index_symbol]
         index_analysis = analysis.analyze_index(df_195m, start, end)
         index_analysis_map[index_symbol] = index_analysis
 
     for stock_symbol in stock_symbols:
-        df_195m = fileio.df_read("data", stock_symbol)
+        df_195m = data_by_symbol[stock_symbol]
         stock_analysis = analysis.analyze_stock(df_195m, start, end)
         df_195m = stock_analysis.df_195m
         df_1d = stock_analysis.df_1d

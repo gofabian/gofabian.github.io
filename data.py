@@ -12,18 +12,21 @@ FOLDER = 'data'
 
 
 # update data folder
-def update_data(symbols: list[str], end: datetime):
+def update_data(symbols: list[str], end: datetime) -> list[DataFrame]:
     log(f"Updating data: symbols={len(symbols)} folder='{FOLDER}' end={end}")
     os.makedirs(FOLDER, exist_ok=True)
 
     symbols_old = [symbol for symbol in symbols if fileio.df_exists(FOLDER, symbol)]
     log(f"Update data for symbols={len(symbols_old)}")
 
+    dfs = []
+
     def process_df_plus(df_plus: DataFrame):
         symbol = df_plus.attrs['symbol']
         df_base = fileio.df_read(FOLDER, symbol)
         df = _concat_dfs(df_base, df_plus)
         fileio.df_write(FOLDER, df)
+        dfs.append(df)
 
     # update data for existing symbols (in parallel)
     source.download_symbols_in_parallel(symbols_old, end, '2 D', process_df_plus)
@@ -39,8 +42,11 @@ def update_data(symbols: list[str], end: datetime):
     for symbol in symbols_new:
         df_new = source.download_symbol(symbol, end, '1 Y')
         fileio.df_write(FOLDER, df_new)
+        dfs.append(df_new)
 
     log(f"Updated data")
+    data_by_symbol = {df.attrs["symbol"]: df for df in dfs}
+    return [data_by_symbol[symbol] for symbol in dict.fromkeys(symbols) if symbol in data_by_symbol]
 
 
 def _concat_dfs(df_base: DataFrame, df_plus: DataFrame) -> DataFrame:
