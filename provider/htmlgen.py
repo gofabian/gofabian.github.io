@@ -13,18 +13,18 @@ WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'
 
 
 def write_index_html():
-    folders = [f for f in os.listdir("docs") if os.path.isdir(f"docs/{f}") and Path(f"docs/{f}/metadata.json").exists()]
+    folders = [f for f in os.listdir("../docs") if os.path.isdir(f"../docs/{f}") and Path(f"../docs/{f}/metadata.json").exists()]
     folders.sort(reverse=True)
 
     reports = []
     for folder in folders:
-        metadata = fileio.dict_read(f'docs/{folder}/metadata.json')
+        metadata = fileio.dict_read(f'../docs/{folder}/metadata.json')
         metadata['folder'] = folder
         metadata['title'] = WEEKDAYS[metadata["timestamp_start"].weekday()] + ', ' + metadata[
             "timestamp_start"].strftime('%d.%m.%Y %H:%M')
         reports.append(metadata)
 
-    with open(f'docs/index.html', 'w', encoding="utf-8") as f:
+    with open('../docs/index.html', 'w', encoding="utf-8") as f:
         env = Environment(loader=FileSystemLoader("templates"), autoescape=select_autoescape())
         template = env.get_template('index.html.jinja')
         html = template.render(
@@ -40,7 +40,7 @@ def write_report_html(metadata: dict, metadatas_candle: list[dict], folder: str)
         "timestamp_start"].strftime('%d.%m.%Y %H:%M')
     metadata['metadatas_candle'] = metadatas_candle
 
-    with open(f'{folder}/index.html', 'w', encoding="utf-8") as f:
+    with open(f'../{folder}/index.html', 'w', encoding="utf-8") as f:
         env = Environment(loader=FileSystemLoader("templates"), autoescape=select_autoescape())
         template = env.get_template('report.html.jinja')
         html = template.render(metadata)
@@ -52,7 +52,7 @@ def write_report_future_html(metadata: dict, folder: str):
     metadata['title'] = WEEKDAYS[metadata["timestamp_start"].weekday()] + ', ' + metadata[
         "timestamp_start"].strftime('%d.%m.%Y %H:%M')
 
-    with open(f'{folder}/index.html', 'w', encoding="utf-8") as f:
+    with open(f'../{folder}/index.html', 'w', encoding="utf-8") as f:
         env = Environment(loader=FileSystemLoader("templates"), autoescape=select_autoescape())
         template = env.get_template('report_future.html.jinja')
         html = template.render(metadata)

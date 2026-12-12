@@ -108,14 +108,14 @@ def get_previous_timestamp(dt: datetime, times: list[time]) -> datetime:
 
 
 def read_schedule_timestamp() -> datetime | None:
-    if not os.path.exists('docs/metadata.json'):
+    if not os.path.exists('../docs/metadata.json'):
         return None
-    with open('docs/metadata.json', 'r') as f:
+    with open('../docs/metadata.json', 'r') as f:
         metadata = json.load(f)
         return datetime.fromisoformat(metadata["timestamp"])
 
 
 def write_schedule_timestamp(dt: datetime):
     metadata = {"timestamp": dt.isoformat()}
-    with open('docs/metadata.json', 'w', encoding="utf-8") as f:
+    with open('../docs/metadata.json', 'w', encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)

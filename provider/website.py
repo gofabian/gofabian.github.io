@@ -14,7 +14,7 @@ from log import log
 
 def update_website_from_files(symbols: list[str], start: datetime, end: datetime):
     symbols_required = list(dict.fromkeys(symbols + sector.SECTOR_SYMBOLS + ["SPY"]))
-    dfs = [fileio.df_read("data", symbol) for symbol in symbols_required]
+    dfs = [fileio.df_read("../data", symbol) for symbol in symbols_required]
     update_website(symbols, dfs, start, end)
 
 
@@ -115,10 +115,11 @@ def write_candle_page(metadata: dict, df: DataFrame):
     log(f"Writing candle page {metadata['timestamp_start'].isoformat()} {metadata['symbol']}")
 
     folder = get_candle_folder(metadata['timestamp_start'], metadata['symbol'])
-    os.makedirs(folder, exist_ok=True)
+    filesystem_folder = f"../{folder}"
+    os.makedirs(filesystem_folder, exist_ok=True)
 
-    htmlgen.write_chart_html(metadata["symbol"], df, f"{folder}/chart.html")
-    fileio.dict_write(f'{folder}/metadata.json', metadata)
+    htmlgen.write_chart_html(metadata["symbol"], df, f"{filesystem_folder}/chart.html")
+    fileio.dict_write(f'{filesystem_folder}/metadata.json', metadata)
 
 
 def write_timestamp_pages(symbols: list[str], start: datetime, end: datetime):
@@ -139,7 +140,7 @@ def write_timestamp_page(symbols: list[str], start: datetime, end: datetime):
     metadatas_candle = []
     for symbol in symbols:
         folder = get_candle_folder(start, symbol)
-        metadata_path = f"{folder}/metadata.json"
+        metadata_path = f"../{folder}/metadata.json"
         if os.path.isfile(metadata_path):
             metadata_timestamp = fileio.dict_read(metadata_path)
             metadatas_candle.append(metadata_timestamp)
@@ -175,10 +176,11 @@ def write_timestamp_page(symbols: list[str], start: datetime, end: datetime):
     }
 
     folder = get_timestamp_folder(start)
-    os.makedirs(folder, exist_ok=True)
+    filesystem_folder = f"../{folder}"
+    os.makedirs(filesystem_folder, exist_ok=True)
 
     htmlgen.write_report_html(metadata_timestamp, metadatas_candle, folder)
-    fileio.dict_write(f'{folder}/metadata.json', metadata_timestamp)
+    fileio.dict_write(f'{filesystem_folder}/metadata.json', metadata_timestamp)
 
 
 def write_timestamp_future_page(end: datetime):
@@ -192,7 +194,8 @@ def write_timestamp_future_page(end: datetime):
     }
 
     folder = get_timestamp_folder(start_future)
-    os.makedirs(folder, exist_ok=True)
+    filesystem_folder = f"../{folder}"
+    os.makedirs(filesystem_folder, exist_ok=True)
 
     htmlgen.write_report_future_html(metadata_timestamp, folder)
 

@@ -49,15 +49,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Setup poetry
-        uses: abatilo/actions-poetry@v3
-        with:
-          poetry-version: 2.2.1
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Build
+        working-directory: provider
         run: |
-          poetry install
-          poetry run python main.py
+          uv sync --locked
+          uv run --locked python main.py
 
       - uses: stefanzweifel/git-auto-commit-action@v7
         with:

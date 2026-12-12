@@ -8,7 +8,7 @@ import fileio
 import source
 from log import log
 
-FOLDER = 'data'
+FOLDER = '../data'
 
 
 # update data folder
